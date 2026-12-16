@@ -18,6 +18,7 @@ import {
   type TableConfig,
 } from '../types/roulette';
 import { HelpTip } from './HelpTooltip';
+import { soundEngine } from '../utils/sound';
 
 interface AdminViewProps {
   config: TableConfig;
@@ -116,10 +117,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
       const next = { ...prev.bias_map };
       if (next[pocket] && Math.abs(next[pocket] - selectedBiasWeight) < 0.05) {
         delete next[pocket];
+        soundEngine.playToggle(false);
       } else if (Math.abs(selectedBiasWeight - 1.0) < 0.05) {
         delete next[pocket];
+        soundEngine.playToggle(false);
       } else {
         next[pocket] = selectedBiasWeight;
+        soundEngine.playToggle(true);
       }
       return { ...prev, bias_map: next };
     });
@@ -128,6 +132,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const applySectorBias = (centerPocket: string, mult: number) => {
     const idx = AMERICAN_WHEEL.indexOf(centerPocket);
     if (idx < 0) return;
+    soundEngine.playToggle(true);
     const next: Record<string, number> = {};
     for (let offset = -2; offset <= 2; offset++) {
       const p = AMERICAN_WHEEL[(idx + offset + 38) % 38];
@@ -262,7 +267,10 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setDraft((prev) => ({ ...prev, engine: opt.id }))}
+                  onClick={() => {
+                    if (draft.engine !== opt.id) soundEngine.playTabSwitch();
+                    setDraft((prev) => ({ ...prev, engine: opt.id }));
+                  }}
                   className={`p-3.5 rounded-lg border text-left transition-colors ${
                     active
                       ? 'bg-[#C9A24D]/12 border-[#C9A24D]'

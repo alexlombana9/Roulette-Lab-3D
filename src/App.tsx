@@ -101,7 +101,17 @@ export default function App() {
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [exportOpen]);
 
+  const handleSelectTab = useCallback((nextTab: NavTab) => {
+    setActiveTab((prev) => {
+      if (prev !== nextTab) {
+        soundEngine.playTabSwitch();
+      }
+      return nextTab;
+    });
+  }, []);
+
   const handleStartTour = useCallback(() => {
+    soundEngine.playPanelToggle(true);
     setHelpDrawerOpen(false);
     setActiveTab(GUIDED_TOUR_STEPS[0].targetTab);
     setTourStepIndex(0);
@@ -110,12 +120,20 @@ export default function App() {
   const handleTourStepChange = useCallback((nextIdx: number) => {
     const step = GUIDED_TOUR_STEPS[nextIdx];
     if (!step) return;
+    soundEngine.playTabSwitch();
     setTourStepIndex(nextIdx);
     setActiveTab(step.targetTab);
   }, []);
 
-  const notify = useCallback((msg: string, tone: 'ok' | 'err' = 'ok') => {
+  const notify = useCallback((msg: string, tone: 'ok' | 'err' = 'ok', silent = false) => {
     setToast({ msg, tone });
+    if (!silent) {
+      if (tone === 'err') {
+        soundEngine.playError();
+      } else {
+        soundEngine.playSuccess();
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -155,6 +173,9 @@ export default function App() {
     const next = !audioEnabled;
     setAudioEnabled(next);
     soundEngine.enabled = next;
+    if (next) {
+      soundEngine.playToggle(true);
+    }
   };
 
   const handleToggleMusic = () => {
@@ -163,6 +184,9 @@ export default function App() {
     soundEngine.setMusicEnabled(next);
     if (next) {
       soundEngine.setMusicVolume(musicVolume);
+      soundEngine.playToggle(true);
+    } else {
+      soundEngine.playToggle(false);
     }
   };
 
@@ -249,6 +273,7 @@ export default function App() {
   const handleSpin = async () => {
     if (!labState || spinning) return;
     setSpinning(true);
+    soundEngine.playWheelLaunch();
     try {
       const response = await rouletteApi.spin(bets);
       if (bets.length > 0) {
@@ -297,6 +322,7 @@ export default function App() {
           net >= 0 ? `Ganancia +$${net.toFixed(2)}` : `Resultado -$${Math.abs(net).toFixed(2)}`
         }`,
         net >= 0 ? 'ok' : 'err',
+        true,
       );
     }
   }, [notify]);
@@ -388,7 +414,7 @@ export default function App() {
         {/* Zone 1: Single text element Brand Wordmark */}
         <button
           type="button"
-          onClick={() => setActiveTab('table')}
+          onClick={() => handleSelectTab('table')}
           className="font-[family-name:var(--font-display)] text-sm sm:text-base font-semibold tracking-wider text-[#E6CD8E] hover:text-[#F5E6C4] transition-colors whitespace-nowrap shrink-0 min-h-[40px] flex items-center"
         >
           Roulette Lab 3D
@@ -402,7 +428,7 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 className={`relative py-4 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active ? 'text-[#F5EFE2]' : 'text-slate-400 hover:text-slate-100'
                 }`}
@@ -420,7 +446,12 @@ export default function App() {
         <div ref={exportMenuRef} className="relative shrink-0">
           <button
             type="button"
-            onClick={() => setExportOpen((o) => !o)}
+            onClick={() => {
+              setExportOpen((o) => {
+                soundEngine.playPanelToggle(!o);
+                return !o;
+              });
+            }}
             className="flex items-center gap-1.5 px-3 sm:px-4 min-h-[36px] sm:min-h-[38px] rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
@@ -514,7 +545,12 @@ export default function App() {
                       <button
                         key={cam.id}
                         type="button"
-                        onClick={() => setCameraPreset(cam.id)}
+                        onClick={() => {
+                          if (cameraPreset !== cam.id) {
+                            soundEngine.playCameraWhoosh();
+                          }
+                          setCameraPreset(cam.id);
+                        }}
                         className={`px-2.5 min-h-[34px] sm:min-h-[28px] rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                           cameraPreset === cam.id
                             ? 'bg-[#C9A24D] text-[#0B0F13] font-semibold'
@@ -564,7 +600,10 @@ export default function App() {
                     <span className="mx-0.5 sm:mx-1 h-4 w-px bg-white/10 shrink-0" aria-hidden="true" />
                     <button
                       type="button"
-                      onClick={() => setHelpDrawerOpen(true)}
+                      onClick={() => {
+                        soundEngine.playPanelToggle(true);
+                        setHelpDrawerOpen(true);
+                      }}
                       aria-label="Abrir ayuda rápida"
                       className="flex items-center gap-1 px-2 min-h-[34px] sm:min-h-[28px] rounded text-[11px] font-medium text-[#DFC07A] hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
                     >
@@ -600,7 +639,10 @@ export default function App() {
                   recentSpins={labState.recent_spins}
                   lastResult={lastSettledSpin}
                   collapsed={dockCollapsed}
-                  onToggleCollapse={() => setDockCollapsed((c) => !c)}
+                  onToggleCollapse={() => {
+                    soundEngine.playCameraWhoosh();
+                    setDockCollapsed((c) => !c);
+                  }}
                   onAddBet={handleAddBet}
                   onUndoBet={handleUndoBet}
                   onClearBets={handleClearBets}
@@ -622,7 +664,10 @@ export default function App() {
                     sessionName={labState.session.name}
                     loadingQuick={loadingQuick}
                     onQuickSpins={handleQuickSpins}
-                    onOpenHelp={() => setHelpDrawerOpen(true)}
+                    onOpenHelp={() => {
+                      soundEngine.playPanelToggle(true);
+                      setHelpDrawerOpen(true);
+                    }}
                   />
                 </Suspense>
               </div>
@@ -634,7 +679,10 @@ export default function App() {
                   <SimulatorView
                     config={labState.config}
                     onNotify={notify}
-                    onOpenHelp={() => setHelpDrawerOpen(true)}
+                    onOpenHelp={() => {
+                      soundEngine.playPanelToggle(true);
+                      setHelpDrawerOpen(true);
+                    }}
                   />
                 </Suspense>
               </div>
@@ -650,7 +698,10 @@ export default function App() {
                     onConfigSaved={handleConfigSaved}
                     onSessionsChanged={handleSessionsChanged}
                     onNotify={notify}
-                    onOpenHelp={() => setHelpDrawerOpen(true)}
+                    onOpenHelp={() => {
+                      soundEngine.playPanelToggle(true);
+                      setHelpDrawerOpen(true);
+                    }}
                   />
                 </Suspense>
               </div>
@@ -660,7 +711,7 @@ export default function App() {
               <div className="flex-1 overflow-y-auto pb-20 md:pb-0">
                 <Suspense fallback={viewFallback}>
                   <GuideView
-                    onNavigate={(tab) => setActiveTab(tab)}
+                    onNavigate={handleSelectTab}
                     onStartTour={handleStartTour}
                   />
                 </Suspense>
@@ -683,7 +734,7 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 className={`relative flex flex-col items-center justify-center min-h-[44px] gap-0.5 transition-colors ${
                   active ? 'text-[#DFC07A]' : 'text-slate-400 active:text-slate-200'
                 }`}
@@ -706,8 +757,11 @@ export default function App() {
         <ContextHelpDrawer
           open={helpDrawerOpen}
           currentView={activeTab}
-          onClose={() => setHelpDrawerOpen(false)}
-          onOpenFullGuide={() => setActiveTab('guide')}
+          onClose={() => {
+            soundEngine.playPanelToggle(false);
+            setHelpDrawerOpen(false);
+          }}
+          onOpenFullGuide={() => handleSelectTab('guide')}
           onStartTour={handleStartTour}
         />
       )}
@@ -716,7 +770,10 @@ export default function App() {
       <GuidedTourBar
         stepIndex={tourStepIndex}
         onStepChange={handleTourStepChange}
-        onClose={() => setTourStepIndex(null)}
+        onClose={() => {
+          soundEngine.playPanelToggle(false);
+          setTourStepIndex(null);
+        }}
       />
 
       {/* Non-intrusive Toast Notification */}

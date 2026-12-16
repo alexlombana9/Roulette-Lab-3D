@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { soundEngine } from '../utils/sound';
 
 interface IntroSplashProps {
   /** True once backend state is ready (or errored so user can see recovery UI). */
@@ -21,6 +22,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
   const [minElapsed, setMinElapsed] = useState(false);
   const completedRef = useRef(false);
   const exitingRef = useRef(false);
+  const introPlayedRef = useRef(false);
   const appReadyRef = useRef(appReady);
   appReadyRef.current = appReady;
 
@@ -29,11 +31,14 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const triggerExit = () => {
+  const triggerExit = (fromUserAction = false) => {
     if (exitingRef.current) return;
     exitingRef.current = true;
     setProgress(100);
     setExiting(true);
+    if (fromUserAction || introPlayedRef.current) {
+      soundEngine.playIntroReveal();
+    }
     const exitMs = reducedMotion ? 160 : 620;
     window.setTimeout(() => {
       if (!completedRef.current) {
@@ -42,6 +47,40 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
       }
     }, exitMs);
   };
+
+  // Play signature startup sound on entry (with automatic unlock if browser suspends autoplay)
+  useEffect(() => {
+    const started = soundEngine.playIntroStartup();
+    if (started) {
+      introPlayedRef.current = true;
+      return;
+    }
+
+    const unlockAndPlay = () => {
+      if (introPlayedRef.current || exitingRef.current) return;
+      // Resume graph inside the user gesture, then fire the intro chord
+      const ok = soundEngine.playIntroStartup();
+      if (ok) {
+        introPlayedRef.current = true;
+      } else {
+        // AudioContext.resume() resolves on next microtask after user gesture
+        window.setTimeout(() => {
+          if (!introPlayedRef.current && !exitingRef.current) {
+            if (soundEngine.playIntroStartup()) {
+              introPlayedRef.current = true;
+            }
+          }
+        }, 40);
+      }
+    };
+
+    window.addEventListener('pointerdown', unlockAndPlay, { passive: true });
+    window.addEventListener('keydown', unlockAndPlay, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockAndPlay);
+      window.removeEventListener('keydown', unlockAndPlay);
+    };
+  }, []);
 
   // Single continuous RAF progress animation (holds gracefully at 88% if backend is still loading)
   useEffect(() => {
@@ -75,7 +114,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
     if (minElapsed && appReady && !exitingRef.current) {
       setProgress(100);
       const settleTimer = window.setTimeout(() => {
-        triggerExit();
+        triggerExit(false);
       }, reducedMotion ? 80 : 220);
       return () => window.clearTimeout(settleTimer);
     }
@@ -85,7 +124,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter') {
-        triggerExit();
+        triggerExit(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -97,7 +136,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
       role="status"
       aria-live="polite"
       aria-label="Cargando Roulette Lab 3D"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center px-6 select-none overflow-hidden bg-[radial-gradient(circle_at_50%_42%,rgba(14,61,42,0.32)_0%,rgba(11,15,19,0.96)_56%,#0B0F13_100%)] transition-[opacity,transform] duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed inset-0 z-[60] flex flex-col items-center justify-center px-6 select-none overflow-hidden bg-[#0B0F13] bg-[radial-gradient(circle_at_50%_40%,#10251E_0%,#0B0F13_55%,#070A0D_100%)] transition-[opacity,transform] duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         exiting ? 'opacity-0 scale-[1.025] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
@@ -196,42 +235,42 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
         </h1>
 
         {/* Concise Subtitle */}
-        <p className="intro-fade-up [animation-delay:300ms] mt-3 text-sm sm:text-[15px] text-slate-300/90 max-w-md leading-relaxed">
+        <p className="intro-fade-up [animation-delay:300ms] mt-3 text-sm sm:text-[15px] text-slate-200 max-w-md leading-relaxed">
           Simulación interactiva 3D, física rotacional y analítica estadística de ruleta americana
         </p>
 
         {/* Expanding Hairline Brass Divider */}
         <div
           aria-hidden="true"
-          className="intro-rule-expand [animation-delay:400ms] mt-7 mb-7 h-px w-36 bg-gradient-to-r from-transparent via-[#C9A24D]/70 to-transparent"
+          className="intro-rule-expand [animation-delay:400ms] mt-7 mb-7 h-px w-36 bg-gradient-to-r from-transparent via-[#C9A24D]/80 to-transparent"
         />
 
         {/* Creator Attribution */}
         <div className="intro-fade-up [animation-delay:480ms] space-y-1.5">
-          <div className="text-xs text-slate-400 tracking-wide">
+          <div className="text-xs text-slate-300 tracking-wide">
             Desarrollado por
           </div>
-          <div className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-medium tracking-[0.03em] text-[#DFC07A]">
+          <div className="font-[family-name:var(--font-display)] text-lg sm:text-xl font-medium tracking-[0.03em] text-[#E6CA88]">
             Sebastian Alexander Pava Lombana
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs sm:text-[13px] text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs sm:text-[13px] text-slate-300">
             <span>Ingeniero de Sistemas</span>
-            <span aria-hidden="true" className="text-[#C9A24D]/60">·</span>
+            <span aria-hidden="true" className="text-[#C9A24D]/80">·</span>
             <span>Desarrollador de Software FullStack</span>
           </div>
         </div>
 
         {/* Hairline Fluid Progress Bar */}
         <div className="intro-fade-up [animation-delay:580ms] mt-10 w-60 sm:w-72">
-          <div className="h-[2px] w-full rounded-full bg-white/10 overflow-hidden">
+          <div className="h-[2px] w-full rounded-full bg-white/15 overflow-hidden">
             <div
               className="h-full w-full origin-left bg-gradient-to-r from-[#C9A24D] via-[#F0D694] to-[#C9A24D] transition-transform duration-200 ease-out"
               style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
-          <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-300">
             <span>{appReady && progress >= 98 ? 'Mesa lista' : 'Calibrando mesa 3D y motor Python'}</span>
-            <span className="font-mono tabular-nums text-[#DFC07A]/90">{progress}%</span>
+            <span className="font-mono tabular-nums text-[#E6CA88]">{progress}%</span>
           </div>
         </div>
       </div>
@@ -239,8 +278,8 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
       {/* Discreet Skip Action */}
       <button
         type="button"
-        onClick={triggerExit}
-        className="intro-fade-up [animation-delay:750ms] absolute bottom-7 px-4 py-2 text-xs text-slate-400 hover:text-[#F5EFE2] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A24D] rounded-md"
+        onClick={() => triggerExit(true)}
+        className="intro-fade-up [animation-delay:750ms] absolute bottom-7 px-4 py-2 text-xs text-slate-300 hover:text-[#F5EFE2] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A24D] rounded-md"
       >
         Entrar directamente
       </button>

@@ -6,6 +6,7 @@ import {
   Search,
 } from 'lucide-react';
 import type { AppSectionId } from './HelpTooltip';
+import { soundEngine } from '../utils/sound';
 
 interface GuideViewProps {
   onNavigate: (tab: AppSectionId) => void;
@@ -316,9 +317,11 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
   }, [checkedIds]);
 
   const toggleCheck = (id: string) => {
-    setCheckedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
+    setCheckedIds((prev) => {
+      const exists = prev.includes(id);
+      soundEngine.playToggle(!exists);
+      return exists ? prev.filter((x) => x !== id) : [...prev, id];
+    });
   };
 
   const filteredTopics = useMemo(() => {
@@ -402,7 +405,10 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
                 <button
                   key={spec.id}
                   type="button"
-                  onClick={() => setSelectedBetId(spec.id)}
+                  onClick={() => {
+                    if (selectedBetId !== spec.id) soundEngine.playTabSwitch();
+                    setSelectedBetId(spec.id);
+                  }}
                   className={`min-h-[48px] p-2.5 rounded-lg border text-left transition-colors ${
                     active
                       ? 'bg-[#C9A24D]/15 border-[#C9A24D] text-[#F5EFE2]'
@@ -554,7 +560,10 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setCategory(tab.id)}
+                onClick={() => {
+                  if (category !== tab.id) soundEngine.playTabSwitch();
+                  setCategory(tab.id);
+                }}
                 className={`min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   category === tab.id
                     ? 'bg-[#C9A24D] text-[#0B0F13] font-semibold'

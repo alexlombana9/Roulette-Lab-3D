@@ -308,7 +308,10 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setInsideMode(m.id)}
+                    onClick={() => {
+                      if (insideMode !== m.id) soundEngine.playTabSwitch();
+                      setInsideMode(m.id);
+                    }}
                     className={`px-2.5 min-h-[34px] sm:min-h-[28px] rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                       insideMode === m.id
                         ? 'bg-[#C9A24D] text-[#0B0F13] font-semibold'

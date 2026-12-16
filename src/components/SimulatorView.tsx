@@ -9,6 +9,7 @@ import type {
   TableConfig,
 } from '../types/roulette';
 import { HelpTip } from './HelpTooltip';
+import { soundEngine } from '../utils/sound';
 
 interface SimulatorViewProps {
   config: TableConfig;
@@ -142,9 +143,11 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
   };
 
   const toggleStrategy = (id: string) => {
-    setSelectedStrategies((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
+    setSelectedStrategies((prev) => {
+      const exists = prev.includes(id);
+      soundEngine.playToggle(!exists);
+      return exists ? prev.filter((x) => x !== id) : [...prev, id];
+    });
   };
 
   // Build SVG polyline coordinates for Monte Carlo RTP convergence
@@ -355,7 +358,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           <div className="flex flex-1 sm:flex-initial items-center gap-1 p-1 rounded-lg bg-[#141A21] border border-white/10">
             <button
               type="button"
-              onClick={() => setSubTab('monte_carlo')}
+              onClick={() => {
+                if (subTab !== 'monte_carlo') soundEngine.playTabSwitch();
+                setSubTab('monte_carlo');
+              }}
               className={`min-h-[38px] sm:min-h-0 flex-1 sm:flex-initial px-3 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 subTab === 'monte_carlo'
                   ? 'bg-[#C9A24D] text-[#0B0F13]'
@@ -366,7 +372,10 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => setSubTab('backtest')}
+              onClick={() => {
+                if (subTab !== 'backtest') soundEngine.playTabSwitch();
+                setSubTab('backtest');
+              }}
               className={`min-h-[38px] sm:min-h-0 flex-1 sm:flex-initial px-3 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 subTab === 'backtest'
                   ? 'bg-[#C9A24D] text-[#0B0F13]'

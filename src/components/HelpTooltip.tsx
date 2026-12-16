@@ -7,6 +7,7 @@ import {
   HelpCircle,
   X,
 } from 'lucide-react';
+import { soundEngine } from '../utils/sound';
 
 export type AppSectionId = 'table' | 'analytics' | 'simulator' | 'admin' | 'guide';
 
@@ -51,7 +52,10 @@ export const HelpTip: React.FC<HelpTipProps> = ({
         type="button"
         onClick={(e) => {
           e.stopPropagation();
-          setOpen((v) => !v);
+          setOpen((v) => {
+            soundEngine.playPanelToggle(!v);
+            return !v;
+          });
         }}
         aria-label={`Ayuda sobre ${title}`}
         aria-expanded={open}
