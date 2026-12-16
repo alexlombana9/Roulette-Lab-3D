@@ -200,23 +200,23 @@ export const AdminView: React.FC<AdminViewProps> = ({
   };
 
   return (
-    <div className="max-w-[1360px] mx-auto px-6 py-7 space-y-7">
+    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-7">
       {/* Header Row */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/8 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/8 pb-4 sm:pb-5">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#F5EFE2] tracking-wide">
+          <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold text-[#F5EFE2] tracking-wide">
             Panel de Administración Interna y Calibración
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">
             Control directo del motor Python, física rotacional, inyección de sesgos mecánicos, reglas de casino y base SQLite
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={onOpenHelp}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] sm:min-h-0 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             Ayuda
@@ -225,16 +225,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
             type="button"
             disabled={saving}
             onClick={handleResetDefaults}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] sm:min-h-0 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-slate-300 hover:text-white disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Restaurar Fábrica
+            Restaurar
           </button>
           <button
             type="button"
             disabled={saving}
             onClick={handleSaveConfig}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] sm:min-h-0 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
           >
             {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             Guardar Cambios
@@ -290,7 +290,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, seed: Number(e.target.value) || 0 }))
                   }
-                  className="flex-1 rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="flex-1 min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
                 <button
                   type="button"
@@ -301,7 +301,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     }))
                   }
                   title="Generar semilla aleatoria"
-                  className="px-2.5 rounded-lg bg-[#0B0F13] border border-white/12 text-slate-300 hover:border-[#C9A24D]/60"
+                  className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center px-2.5 rounded-lg bg-[#0B0F13] border border-white/12 text-slate-300 hover:border-[#C9A24D]/60"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                 </button>
@@ -323,7 +323,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, table_min: Number(e.target.value) || 1 }))
                     }
-                    className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                    className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                   />
                 </div>
                 <div>
@@ -336,7 +336,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, table_max: Number(e.target.value) || 100 }))
                     }
-                    className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                    className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                   />
                 </div>
               </div>
@@ -448,7 +448,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     physics: { ...prev.physics, tilt_pocket: Number(e.target.value) },
                   }))
                 }
-                className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
               >
                 {AMERICAN_WHEEL.map((p, idx) => (
                   <option key={p} value={idx}>
@@ -485,7 +485,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   key={w}
                   type="button"
                   onClick={() => setSelectedBiasWeight(w)}
-                  className={`px-2 py-1 rounded font-mono tabular-nums text-[11px] border transition-colors ${
+                  className={`min-h-[36px] sm:min-h-0 px-2.5 sm:px-2 py-1 rounded font-mono tabular-nums text-[11px] border transition-colors ${
                     selectedBiasWeight === w
                       ? 'bg-[#C9A24D] text-[#0B0F13] border-[#C9A24D] font-bold'
                       : 'bg-[#0B0F13] text-slate-300 border-white/12 hover:border-white/30'
@@ -498,28 +498,28 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <button
               type="button"
               onClick={() => applySectorBias('0', 2.5)}
-              className="px-2.5 py-1 rounded bg-[#0B0F13] border border-amber-500/40 text-[11px] text-amber-300 hover:bg-amber-500/10"
+              className="min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded bg-[#0B0F13] border border-amber-500/40 text-[11px] text-amber-300 hover:bg-amber-500/10"
             >
               Sesgar Sector 0
             </button>
             <button
               type="button"
               onClick={() => applySectorBias('00', 2.5)}
-              className="px-2.5 py-1 rounded bg-[#0B0F13] border border-amber-500/40 text-[11px] text-amber-300 hover:bg-amber-500/10"
+              className="min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded bg-[#0B0F13] border border-amber-500/40 text-[11px] text-amber-300 hover:bg-amber-500/10"
             >
               Sesgar Sector 00
             </button>
             <button
               type="button"
               onClick={() => setDraft((prev) => ({ ...prev, bias_map: {} }))}
-              className="px-2.5 py-1 rounded bg-[#0B0F13] border border-white/12 text-[11px] text-slate-300 hover:text-white"
+              className="min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded bg-[#0B0F13] border border-white/12 text-[11px] text-slate-300 hover:text-white"
             >
               Limpiar Sesgos
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-19 gap-1.5">
+        <div className="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-19 gap-1.5">
           {AMERICAN_WHEEL.map((pocket) => {
             const mult = draft.bias_map[pocket];
             const color = getPocketColor(pocket);
@@ -528,7 +528,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 key={pocket}
                 type="button"
                 onClick={() => togglePocketBias(pocket)}
-                className={`rounded-lg p-2 border text-center transition-colors ${
+                className={`min-h-[44px] rounded-lg p-1.5 sm:p-2 border text-center transition-colors ${
                   mult
                     ? mult > 1
                       ? 'bg-amber-500/20 border-amber-400 text-amber-200'
@@ -555,8 +555,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
       {/* SQLite Sessions & Export Management */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Sessions List */}
-        <div className="lg:col-span-7 rounded-xl bg-[#141A21] border border-white/8 p-5 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-7 rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-white">
               Sesiones de Investigación (SQLite Local)
             </h2>
@@ -564,7 +564,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
               <button
                 type="button"
                 onClick={() => rouletteApi.downloadExport('csv', 'spins', session.id)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-[11px] font-medium text-slate-200 hover:border-[#C9A24D]/60"
+                className="min-h-[38px] sm:min-h-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-[11px] font-medium text-slate-200 hover:border-[#C9A24D]/60"
               >
                 <Download className="w-3 h-3" />
                 Giros CSV
@@ -572,7 +572,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
               <button
                 type="button"
                 onClick={() => rouletteApi.downloadExport('json', 'all', session.id)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-[11px] font-medium text-slate-200 hover:border-[#C9A24D]/60"
+                className="min-h-[38px] sm:min-h-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-[11px] font-medium text-slate-200 hover:border-[#C9A24D]/60"
               >
                 <Download className="w-3 h-3" />
                 Todo JSON
@@ -607,7 +607,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                         type="button"
                         disabled={busySession}
                         onClick={() => handleActivateSession(s.id)}
-                        className="px-3 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-xs text-slate-200 hover:border-[#C9A24D]/60"
+                        className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-xs text-slate-200 hover:border-[#C9A24D]/60"
                       >
                         Activar
                       </button>
@@ -618,7 +618,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                         disabled={busySession}
                         onClick={() => handleDeleteSession(s.id)}
                         title="Eliminar sesión"
-                        className="p-1.5 rounded-lg bg-[#0B0F13] border border-white/10 text-slate-400 hover:text-rose-400 hover:border-rose-500/40"
+                        className="min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-[#0B0F13] border border-white/10 text-slate-400 hover:text-rose-400 hover:border-rose-500/40"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -634,7 +634,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         <div className="lg:col-span-5 space-y-5">
           <form
             onSubmit={handleCreateSession}
-            className="rounded-xl bg-[#141A21] border border-white/8 p-5 space-y-3"
+            className="rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5 space-y-3"
           >
             <h3 className="text-sm font-semibold text-white">Nueva Sesión de Estudio</h3>
             <div>
@@ -644,7 +644,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 placeholder="Ej. Test Rueda Inclinada 20%"
                 value={newSessionName}
                 onChange={(e) => setNewSessionName(e.target.value)}
-                className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
               />
             </div>
             <div>
@@ -655,20 +655,20 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 max={10000000}
                 value={newSessionBankroll}
                 onChange={(e) => setNewSessionBankroll(Number(e.target.value))}
-                className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
               />
             </div>
             <button
               type="submit"
               disabled={busySession}
-              className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors"
+              className="w-full min-h-[42px] flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Crear y Activar Sesión
             </button>
           </form>
 
-          <div className="rounded-xl bg-[#141A21] border border-white/8 p-5 space-y-3">
+          <div className="rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5 space-y-3">
             <h3 className="text-sm font-semibold text-white">
               Gestión de Banca ({session.name})
             </h3>
@@ -680,15 +680,15 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 max={10000000}
                 value={refillAmount}
                 onChange={(e) => setRefillAmount(Number(e.target.value))}
-                className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-3 py-2 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={busySession}
                 onClick={() => handleResetSession(false)}
-                className="py-2 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60"
+                className="min-h-[42px] sm:min-h-0 py-2 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60"
               >
                 Actualizar Banca
               </button>
@@ -696,7 +696,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 type="button"
                 disabled={busySession}
                 onClick={() => handleResetSession(true)}
-                className="py-2 rounded-lg bg-rose-950/50 border border-rose-500/35 text-xs font-medium text-rose-200 hover:bg-rose-900/50"
+                className="min-h-[42px] sm:min-h-0 py-2 rounded-lg bg-rose-950/50 border border-rose-500/35 text-xs font-medium text-rose-200 hover:bg-rose-900/50"
               >
                 Limpiar Giros y Banca
               </button>

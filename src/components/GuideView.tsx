@@ -344,14 +344,14 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
   const houseEdgePct = 100 - expectedRtpPct;
 
   return (
-    <div className="max-w-[1360px] mx-auto px-6 py-7 space-y-8">
+    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6 sm:space-y-8">
       {/* Header Row with Interactive Tour Launcher */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/8 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/8 pb-4 sm:pb-5">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#F5EFE2] tracking-wide">
+          <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold text-[#F5EFE2] tracking-wide">
             Guía Interactiva del Laboratorio
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">
             Manual dinámico de navegación, calculadora de probabilidades de ruleta americana y experimentos paso a paso
           </p>
         </div>
@@ -359,7 +359,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
         <button
           type="button"
           onClick={onStartTour}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+          className="w-full sm:w-auto min-h-[44px] sm:min-h-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
         >
           <Compass className="w-4 h-4" />
           Iniciar Recorrido Guiado (6 pasos)
@@ -367,9 +367,9 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
       </div>
 
       {/* Interactive Payout & Probability Calculator + Progress Checklist */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
         {/* Live American Roulette Payout & Odds Calculator */}
-        <div className="lg:col-span-7 rounded-xl bg-[#141A21] border border-white/8 p-5 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-7 rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5 flex flex-col justify-between space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-white">
@@ -390,7 +390,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
                 max={100000}
                 value={sampleWager}
                 onChange={(e) => setSampleWager(Math.max(1, Number(e.target.value) || 1))}
-                className="w-24 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                className="w-24 min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
               />
             </div>
           </div>
@@ -403,7 +403,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
                   key={spec.id}
                   type="button"
                   onClick={() => setSelectedBetId(spec.id)}
-                  className={`p-2.5 rounded-lg border text-left transition-colors ${
+                  className={`min-h-[48px] p-2.5 rounded-lg border text-left transition-colors ${
                     active
                       ? 'bg-[#C9A24D]/15 border-[#C9A24D] text-[#F5EFE2]'
                       : 'bg-[#0B0F13] border-white/8 text-slate-300 hover:border-white/25'
@@ -502,7 +502,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
                     key={item.id}
                     type="button"
                     onClick={() => toggleCheck(item.id)}
-                    className={`w-full flex items-start gap-2.5 p-2.5 rounded-lg border text-left text-xs transition-colors ${
+                    className={`w-full min-h-[44px] flex items-start gap-2.5 p-2.5 rounded-lg border text-left text-xs transition-colors ${
                       done
                         ? 'bg-emerald-950/30 border-emerald-500/30 text-slate-300'
                         : 'bg-[#0B0F13] border-white/8 text-slate-200 hover:border-white/20'
@@ -541,7 +541,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
       {/* Searchable & Filterable Documentation Topics */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#141A21] border border-white/10 overflow-x-auto">
+          <div className="no-scrollbar flex items-center gap-1 p-1 rounded-lg bg-[#141A21] border border-white/10 overflow-x-auto w-full sm:w-auto">
             {(
               [
                 { id: 'all', label: 'Todos los módulos' },
@@ -555,7 +555,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
                 key={tab.id}
                 type="button"
                 onClick={() => setCategory(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   category === tab.id
                     ? 'bg-[#C9A24D] text-[#0B0F13] font-semibold'
                     : 'text-slate-300 hover:text-white'
@@ -573,7 +573,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
               placeholder="Buscar tema (ej. Chi-cuadrado, Surrender)..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-lg bg-[#141A21] border border-white/12 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#C9A24D]"
+              className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#141A21] border border-white/12 pl-9 pr-3 py-2 text-sm sm:text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#C9A24D]"
             />
           </div>
         </div>
@@ -649,7 +649,7 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
               <button
                 type="button"
                 onClick={() => onNavigate(rec.targetTab)}
-                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-semibold text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors"
+                className="w-full min-h-[42px] sm:min-h-0 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-semibold text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors"
               >
                 {rec.cta}
                 <ArrowUpRight className="w-3.5 h-3.5" />

@@ -29,7 +29,7 @@ export const HelpTip: React.FC<HelpTipProps> = ({
 
   useEffect(() => {
     if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
@@ -37,10 +37,10 @@ export const HelpTip: React.FC<HelpTipProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
@@ -55,20 +55,26 @@ export const HelpTip: React.FC<HelpTipProps> = ({
         }}
         aria-label={`Ayuda sobre ${title}`}
         aria-expanded={open}
-        className={`inline-flex items-center justify-center w-4 h-4 rounded-full transition-colors ${
+        className={`inline-flex items-center justify-center min-w-[26px] min-h-[26px] -m-1.5 rounded-full transition-colors ${
           open
-            ? 'text-[#0B0F13] bg-[#C9A24D]'
+            ? 'text-[#0B0F13]'
             : 'text-slate-400 hover:text-[#DFC07A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A24D]'
         }`}
       >
-        <HelpCircle className="w-3.5 h-3.5" />
+        <span
+          className={`inline-flex items-center justify-center w-4 h-4 rounded-full ${
+            open ? 'bg-[#C9A24D]' : ''
+          }`}
+        >
+          <HelpCircle className="w-3.5 h-3.5" />
+        </span>
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label={title}
-          className={`absolute top-6 z-50 w-72 rounded-lg bg-[#11171E] border border-[#C9A24D]/45 shadow-2xl p-3.5 text-left ${
+          className={`absolute top-6 z-50 w-[min(18rem,calc(100vw-2rem))] rounded-lg bg-[#11171E] border border-[#C9A24D]/45 shadow-2xl p-3.5 text-left ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
@@ -215,23 +221,23 @@ export const ContextHelpDrawer: React.FC<ContextHelpDrawerProps> = ({
   const content = CONTEXT_HELP_BY_VIEW[currentView];
 
   return (
-    <div className="fixed inset-y-0 right-0 top-14 z-40 w-full max-w-sm bg-[#11171E] border-l border-white/12 shadow-2xl flex flex-col">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-[#141A21]">
-        <div className="flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-[#C9A24D]" />
-          <h2 className="text-sm font-semibold text-[#F5EFE2]">{content.heading}</h2>
+    <div className="fixed top-12 md:top-14 bottom-14 md:bottom-0 right-0 z-40 w-full max-w-sm bg-[#11171E] border-l border-white/12 shadow-2xl flex flex-col">
+      <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 bg-[#141A21]">
+        <div className="flex items-center gap-2 min-w-0">
+          <HelpCircle className="w-4 h-4 text-[#C9A24D] shrink-0" />
+          <h2 className="text-sm font-semibold text-[#F5EFE2] truncate">{content.heading}</h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-1 rounded text-slate-400 hover:text-white"
+          className="p-2 -mr-1 rounded text-slate-400 hover:text-white"
           aria-label="Cerrar panel de ayuda"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4">
         <p className="text-xs text-slate-300 leading-relaxed">{content.summary}</p>
 
         <div className="space-y-3">
@@ -256,7 +262,7 @@ export const ContextHelpDrawer: React.FC<ContextHelpDrawerProps> = ({
             onClose();
             onStartTour();
           }}
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors"
+          className="w-full min-h-[42px] flex items-center justify-center gap-2 py-2 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors"
         >
           <Compass className="w-3.5 h-3.5" />
           Iniciar Recorrido Guiado (6 pasos)
@@ -267,7 +273,7 @@ export const ContextHelpDrawer: React.FC<ContextHelpDrawerProps> = ({
             onClose();
             onOpenFullGuide();
           }}
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 transition-colors"
+          className="w-full min-h-[42px] flex items-center justify-center gap-2 py-2 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 transition-colors"
         >
           <BookOpen className="w-3.5 h-3.5" />
           Abrir Guía Interactiva Completa
@@ -364,7 +370,7 @@ export const GuidedTourBar: React.FC<GuidedTourBarProps> = ({
     <div
       role="region"
       aria-label="Recorrido guiado interactivo"
-      className="fixed bottom-5 right-5 z-50 w-[min(420px,calc(100vw-2rem))] rounded-xl bg-[#11171E] border border-[#C9A24D]/65 shadow-2xl overflow-hidden"
+      className="fixed bottom-16 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:w-[420px] z-50 rounded-xl bg-[#11171E] border border-[#C9A24D]/65 shadow-2xl overflow-hidden"
     >
       {/* Top Progress Strip */}
       <div className="h-1 bg-white/10">
@@ -374,7 +380,7 @@ export const GuidedTourBar: React.FC<GuidedTourBarProps> = ({
         />
       </div>
 
-      <div className="p-4 space-y-2.5">
+      <div className="p-3.5 sm:p-4 space-y-2.5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-[11px] font-mono tabular-nums text-[#DFC07A]">
@@ -385,7 +391,7 @@ export const GuidedTourBar: React.FC<GuidedTourBarProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded text-slate-400 hover:text-white shrink-0"
+            className="p-1.5 -mr-1 rounded text-slate-400 hover:text-white shrink-0"
             aria-label="Salir del recorrido"
           >
             <X className="w-4 h-4" />
@@ -403,7 +409,7 @@ export const GuidedTourBar: React.FC<GuidedTourBarProps> = ({
             type="button"
             disabled={stepIndex === 0}
             onClick={() => onStepChange(stepIndex - 1)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-35 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-35 transition-colors whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Anterior
@@ -412,7 +418,7 @@ export const GuidedTourBar: React.FC<GuidedTourBarProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-xs text-slate-400 hover:text-slate-200 px-2 py-1"
+            className="min-h-[40px] sm:min-h-0 text-xs text-slate-400 hover:text-slate-200 px-2 py-1"
           >
             Cerrar
           </button>
@@ -421,7 +427,7 @@ export const GuidedTourBar: React.FC<GuidedTourBarProps> = ({
             <button
               type="button"
               onClick={() => onStepChange(stepIndex + 1)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[40px] sm:min-h-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
             >
               Siguiente
               <ArrowRight className="w-3.5 h-3.5" />
@@ -430,7 +436,7 @@ export const GuidedTourBar: React.FC<GuidedTourBarProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+              className="min-h-[40px] sm:min-h-0 px-4 py-1.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
             >
               Finalizar
             </button>

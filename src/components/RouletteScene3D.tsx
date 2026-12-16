@@ -124,8 +124,9 @@ function createContactShadowTexture(): THREE.CanvasTexture {
 function createNumberRingTexture(
   maxAnisotropy: number,
   biasMap: Record<string, number>,
+  compactGpu = false,
 ): THREE.CanvasTexture {
-  const size = 2048;
+  const size = compactGpu ? 1024 : 2048;
   const cx = size / 2;
   const cy = size / 2;
   const canvas = document.createElement('canvas');
@@ -194,7 +195,7 @@ function createNumberRingTexture(
     ctx.translate(cx, cy);
     ctx.rotate(theta + Math.PI / 2);
     ctx.fillStyle = '#f8f2e4';
-    ctx.font = '700 54px "Plus Jakarta Sans", sans-serif';
+    ctx.font = `700 ${Math.round(size * 0.0264)}px "Plus Jakarta Sans", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(pocket, 0, -(midR + outerR) * 0.5);
@@ -294,7 +295,8 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
     if (mesh && renderer) {
       const mat = mesh.material as THREE.MeshStandardMaterial;
       const oldMap = mat.map;
-      mat.map = createNumberRingTexture(renderer.capabilities.getMaxAnisotropy(), biasMap);
+      const isCompact = typeof window !== 'undefined' && window.innerWidth < 768;
+      mat.map = createNumberRingTexture(renderer.capabilities.getMaxAnisotropy(), biasMap, isCompact);
       mat.needsUpdate = true;
       if (oldMap) oldMap.dispose();
     }
@@ -350,11 +352,13 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
       }
     })();
 
+    const isCompactViewport = window.innerWidth < 768;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
+        powerPreference: isCompactViewport ? 'default' : 'high-performance',
       });
     } catch {
       setWebglError('WebGL no está disponible en este navegador.');
@@ -365,14 +369,19 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, isCompactViewport ? 1.5 : 2),
+    );
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setSize(container.clientWidth || 800, container.clientHeight || 500);
+    const initW = container.clientWidth || 800;
+    const initH = Math.max(1, container.clientHeight || 500);
+    renderer.setSize(initW, initH);
+    renderer.domElement.style.touchAction = 'none';
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), isCompactViewport ? 4 : 8);
 
     // Scene & Studio Environment
     const scene = new THREE.Scene();
@@ -384,10 +393,18 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
     scene.environment = envTexture;
     pmremGenerator.dispose();
 
-    // Camera & OrbitControls
+    const computeResponsiveFov = (w: number, h: number) => {
+      const aspect = w / Math.max(1, h);
+      if (aspect < 0.72) return 52;
+      if (aspect < 1.0) return 46;
+      if (aspect < 1.25) return 42;
+      return 38;
+    };
+
+    // Camera & OrbitControls (touch-optimized)
     const camera = new THREE.PerspectiveCamera(
-      38,
-      (container.clientWidth || 800) / Math.max(1, container.clientHeight || 500),
+      computeResponsiveFov(initW, initH),
+      initW / initH,
       0.1,
       80,
     );
@@ -398,8 +415,10 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
+    controls.rotateSpeed = isCompactViewport ? 0.75 : 1.0;
+    controls.zoomSpeed = isCompactViewport ? 0.85 : 1.0;
     controls.minDistance = 3.4;
-    controls.maxDistance = 10.5;
+    controls.maxDistance = 11.5;
     controls.minPolarAngle = 0.08;
     controls.maxPolarAngle = Math.PI * 0.44;
     controls.addEventListener('start', () => {
@@ -414,7 +433,8 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
     const keyLight = new THREE.DirectionalLight('#fff1d6', 2.4);
     keyLight.position.set(4.5, 8.5, 4.5);
     keyLight.castShadow = !isSoftwareGl;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    const shadowSize = isCompactViewport ? 512 : 1024;
+    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 22;
     keyLight.shadow.camera.left = -5;
@@ -437,7 +457,7 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
     const mahoganyTex = createMahoganyTexture(maxAniso);
     const feltTex = createFeltTexture(maxAniso);
     const shadowTex = createContactShadowTexture();
-    const numberRingTex = createNumberRingTexture(maxAniso, biasMapRef.current);
+    const numberRingTex = createNumberRingTexture(maxAniso, biasMapRef.current, isCompactViewport);
 
     const mahoganyMat = new THREE.MeshPhysicalMaterial({
       map: mahoganyTex,
@@ -695,13 +715,17 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
       renderer.compile(scene, camera);
     }
 
-    // ResizeObserver for crisp viewport fitting
+    // ResizeObserver for crisp viewport fitting & portrait/landscape FOV adaptation
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || 800;
       const h = Math.max(1, container.clientHeight || 500);
+      camera.fov = computeResponsiveFov(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(
+        isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2),
+      );
       renderer.setSize(w, h);
     };
     const resizeObserver = new ResizeObserver(handleResize);
@@ -750,8 +774,19 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
       }
     }
 
+    // Pause GPU rendering when browser tab is backgrounded (battery & mobile thermal optimization)
+    const onVisibilityChange = () => {
+      if (!document.hidden && !disposed) {
+        lastTime = performance.now();
+        cancelAnimationFrame(frameId);
+        clearTimeout(frameId);
+        tick();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     function tick() {
-      if (disposed) return;
+      if (disposed || document.hidden) return;
       const now = performance.now();
       const dt = Math.min(0.06, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
@@ -884,6 +919,7 @@ export const RouletteScene3D: React.FC<RouletteScene3DProps> = ({
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       controls.dispose();

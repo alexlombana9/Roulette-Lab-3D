@@ -39,23 +39,23 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           : 'text-emerald-400';
 
   return (
-    <div className="max-w-[1360px] mx-auto px-6 py-7 space-y-7">
+    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-7">
       {/* Header Row */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/8 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/8 pb-4 sm:pb-5">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#F5EFE2] tracking-wide">
+          <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold text-[#F5EFE2] tracking-wide">
             Analítica Estadística en Python
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">
             {sessionName} · {analytics.total_spins.toLocaleString()} giros registrados · 38 casillas americanas
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={onOpenHelp}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] sm:min-h-0 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             Ayuda
@@ -64,19 +64,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             type="button"
             disabled={loadingQuick}
             onClick={() => onQuickSpins(100)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 hover:text-[#DFC07A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] sm:min-h-0 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 hover:text-[#DFC07A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
           >
             <FastForward className="w-3.5 h-3.5" />
-            {loadingQuick ? 'Generando...' : '+100 Giros de Muestreo'}
+            {loadingQuick ? 'Generando...' : '+100 Muestra'}
           </button>
           <button
             type="button"
             disabled={loadingQuick}
             onClick={() => onQuickSpins(500)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C9A24D] text-[#0B0F13] text-xs font-semibold hover:bg-[#DFC07A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] sm:min-h-0 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#C9A24D] text-[#0B0F13] text-xs font-semibold hover:bg-[#DFC07A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
           >
             <FastForward className="w-3.5 h-3.5" />
-            +500 Giros (Test χ²)
+            +500 Giros (χ²)
           </button>
         </div>
       </div>
@@ -181,13 +181,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 />
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Secuencia real de 38 casillas · Pasa el cursor para inspeccionar Z-score
+                Secuencia real de 38 casillas · Toca o pasa el cursor para inspeccionar Z-score
               </p>
             </div>
           </div>
 
-          <div className="relative flex-1 flex items-center justify-center min-h-[320px]">
-            <svg viewBox="-190 -190 380 380" className="w-full max-w-[340px] h-auto">
+          <div className="relative flex-1 flex items-center justify-center min-h-[280px] sm:min-h-[320px]">
+            <svg viewBox="-190 -190 380 380" className="w-full max-w-[340px] h-auto select-none">
               {/* Reference rings */}
               <circle r="118" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
               <circle r="144" fill="none" stroke="rgba(201,162,77,0.3)" strokeDasharray="3 3" strokeWidth="1" />
@@ -233,6 +233,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     key={ps.pocket}
                     onMouseEnter={() => setHoveredPocket(ps.pocket)}
                     onMouseLeave={() => setHoveredPocket(null)}
+                    onClick={() =>
+                      setHoveredPocket((prev) => (prev === ps.pocket ? null : ps.pocket))
+                    }
                     className="cursor-pointer"
                   >
                     <path
@@ -322,7 +325,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               )}
             </svg>
           </div>
-          <div className="mt-2 flex items-center justify-center gap-4 text-[11px] text-slate-400">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]" /> Caliente (Z ≥ +1.8)
             </span>
@@ -374,6 +377,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       key={ps.pocket}
                       onMouseEnter={() => setHoveredPocket(ps.pocket)}
                       onMouseLeave={() => setHoveredPocket(null)}
+                      onClick={() =>
+                        setHoveredPocket((prev) => (prev === ps.pocket ? null : ps.pocket))
+                      }
                       className="cursor-pointer"
                     >
                       <rect
@@ -573,18 +579,18 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         </div>
 
         {/* Recent Spins Python Audit Log */}
-        <div className="lg:col-span-8 rounded-xl bg-[#141A21] border border-white/8 p-5">
-          <div className="flex items-center justify-between mb-3">
+        <div className="lg:col-span-8 rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 className="text-sm font-semibold text-white">
               Registro de Auditoría y Telemetría de Giros
             </h3>
             <span className="text-xs text-slate-400 font-mono tabular-nums">
-              Últimos {Math.min(recentSpins.length, 25)} giros · Orden físico: {AMERICAN_WHEEL.length} bolsillos
+              Últimos {Math.min(recentSpins.length, 25)} giros · {AMERICAN_WHEEL.length} bolsillos
             </span>
           </div>
 
           <div className="overflow-x-auto max-h-[340px]">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[600px] text-left border-collapse text-xs">
               <thead className="sticky top-0 bg-[#141A21] text-slate-400 border-b border-white/10">
                 <tr>
                   <th className="py-2 pr-3 font-medium">#</th>

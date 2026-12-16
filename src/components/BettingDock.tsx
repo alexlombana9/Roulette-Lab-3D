@@ -170,16 +170,46 @@ export const BettingDock: React.FC<BettingDockProps> = ({
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-3 pb-3">
-      {/* Collapse / Expand Handle (Zen Mode toggle for unobstructed 3D inspection) */}
-      <div className="pointer-events-auto mb-1.5 flex items-center gap-2">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center px-2 sm:px-3 pb-2 sm:pb-3">
+      {/* Collapse / Expand Handle + Mobile Quick Summary & Spin Tray */}
+      <div className="pointer-events-auto mb-1.5 flex flex-wrap items-center justify-center gap-2 max-w-full">
+        {collapsed && (
+          <div className="flex items-center gap-2.5 px-3 min-h-[42px] rounded-lg bg-[#0F141A] border border-white/12 text-xs font-mono tabular-nums">
+            <span className="text-slate-200 font-semibold">
+              ${bankroll.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+            </span>
+            {totalWagered > 0 && (
+              <>
+                <span className="text-white/20" aria-hidden="true">·</span>
+                <span className="text-[#DFC07A]">${totalWagered.toLocaleString()}</span>
+              </>
+            )}
+            {lastResult && !spinning && (
+              <>
+                <span className="text-white/20" aria-hidden="true">·</span>
+                <span
+                  className={`inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded text-[11px] font-bold text-white ${
+                    lastResult.color === 'red'
+                      ? 'bg-[#B91C1C]'
+                      : lastResult.color === 'black'
+                        ? 'bg-[#1D242E] border border-white/20'
+                        : 'bg-[#059669]'
+                  }`}
+                >
+                  {lastResult.pocket}
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#141A21] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 hover:text-[#DFC07A] transition-colors whitespace-nowrap shrink-0"
+          className="flex items-center gap-1.5 px-3.5 min-h-[42px] sm:min-h-[34px] rounded-lg sm:rounded-md bg-[#141A21] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 hover:text-[#DFC07A] transition-colors whitespace-nowrap shrink-0"
         >
-          {collapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          {collapsed ? 'Mostrar Mesa de Apuestas' : 'Ocultar Controles'}
+          {collapsed ? <ChevronUp className="w-4 h-4 sm:w-3.5 sm:h-3.5" /> : <ChevronDown className="w-4 h-4 sm:w-3.5 sm:h-3.5" />}
+          {collapsed ? 'Mesa de Apuestas' : 'Ocultar Controles'}
         </button>
 
         {collapsed && (
@@ -187,7 +217,7 @@ export const BettingDock: React.FC<BettingDockProps> = ({
             type="button"
             disabled={spinning}
             onClick={onSpin}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-[#C9A24D] text-[#0B0F13] text-xs font-semibold hover:bg-[#DFC07A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 px-4 min-h-[42px] sm:min-h-[34px] rounded-lg sm:rounded-md bg-[#C9A24D] text-[#0B0F13] text-xs font-bold hover:bg-[#DFC07A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             {spinning ? 'Girando...' : 'Girar Rueda'}
@@ -195,29 +225,29 @@ export const BettingDock: React.FC<BettingDockProps> = ({
         )}
       </div>
 
-      {/* Main Dock Container — solid opaque dark surface (zero backdrop-filter over WebGL) */}
+      {/* Main Dock Container — solid opaque dark surface, scrollable sheet on mobile/tablet */}
       {!collapsed && (
-        <div className="pointer-events-auto w-full max-w-[1180px] rounded-xl bg-[#0F141A] border border-white/10 shadow-2xl overflow-hidden">
+        <div className="pointer-events-auto w-full max-w-[1180px] max-h-[60dvh] sm:max-h-[68dvh] lg:max-h-none overflow-y-auto overscroll-contain rounded-xl bg-[#0F141A] border border-white/10 shadow-2xl">
           {/* Top Summary & Recent Numbers Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-white/8 bg-[#141A21]">
-            <div className="flex items-center gap-5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-white/8 bg-[#141A21]">
+            <div className="flex flex-wrap items-center gap-x-3.5 sm:gap-x-5 gap-y-1 text-xs">
               <div>
                 <span className="text-slate-400">Banca</span>
-                <span className="ml-2 font-mono tabular-nums text-sm font-semibold text-[#EEF1F4]">
+                <span className="ml-1.5 sm:ml-2 font-mono tabular-nums text-sm font-semibold text-[#EEF1F4]">
                   ${bankroll.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
               <span className="text-white/15" aria-hidden="true">·</span>
               <div>
                 <span className="text-slate-400">Apuesta</span>
-                <span className="ml-2 font-mono tabular-nums text-sm font-semibold text-[#DFC07A]">
+                <span className="ml-1.5 sm:ml-2 font-mono tabular-nums text-sm font-semibold text-[#DFC07A]">
                   ${totalWagered.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
               {lastResult && !spinning && (
                 <>
                   <span className="text-white/15" aria-hidden="true">·</span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
                     <span className="text-slate-400">Último</span>
                     <span
                       className={`inline-flex items-center justify-center min-w-[26px] h-6 px-1.5 rounded font-mono tabular-nums text-xs font-bold text-white ${
@@ -246,7 +276,7 @@ export const BettingDock: React.FC<BettingDockProps> = ({
             </div>
 
             {/* Compact Casino Marquee Strip (Recent Spins) */}
-            <div className="flex items-center gap-1 overflow-x-auto max-w-[420px]">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full sm:max-w-[420px]">
               {recentSpins.length === 0 ? (
                 <span className="text-xs text-slate-500">Sin giros en esta sesión</span>
               ) : (
@@ -270,16 +300,16 @@ export const BettingDock: React.FC<BettingDockProps> = ({
           </div>
 
           {/* Interactive American Roulette Felt */}
-          <div className="px-4 py-3 bg-[#0B2E20]">
+          <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-[#0B2E20]">
             {/* Inside Bet Mode Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-1 bg-[#092117] p-1 rounded-lg border border-white/10">
+              <div className="max-w-full flex items-center gap-1 bg-[#092117] p-1 rounded-lg border border-white/10 overflow-x-auto no-scrollbar">
                 {INSIDE_MODES.map((m) => (
                   <button
                     key={m.id}
                     type="button"
                     onClick={() => setInsideMode(m.id)}
-                    className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 min-h-[34px] sm:min-h-[28px] rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                       insideMode === m.id
                         ? 'bg-[#C9A24D] text-[#0B0F13] font-semibold'
                         : 'text-emerald-100/75 hover:text-white'
@@ -296,27 +326,28 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                       numbers: ['0', '00', '1', '2', '3'],
                     })
                   }
-                  className="relative ml-1 px-2.5 py-1 rounded text-[11px] font-medium bg-[#143D2C] text-[#DFC07A] border border-[#C9A24D]/40 hover:bg-[#1A4E39] transition-colors whitespace-nowrap shrink-0"
+                  className="relative ml-1 px-2.5 min-h-[34px] sm:min-h-[28px] rounded text-[11px] font-medium bg-[#143D2C] text-[#DFC07A] border border-[#C9A24D]/40 hover:bg-[#1A4E39] transition-colors whitespace-nowrap shrink-0"
                 >
                   Cesta 0-00-1-2-3 (6:1)
                   {renderChipMarker(betAmountByKey['basket:0,00,1,2,3'])}
                 </button>
               </div>
 
-              <div className="flex items-center text-[11px] text-emerald-100/70 font-mono tabular-nums">
-                <span>Límites mesa: ${tableMin} – ${tableMax.toLocaleString()}</span>
+              <div className="flex items-center gap-2 text-[11px] text-emerald-100/75 font-mono tabular-nums">
+                <span className="md:hidden font-sans text-emerald-200/80">Desliza el paño ↔</span>
+                <span className="hidden sm:inline">Límites mesa: ${tableMin} – ${tableMax.toLocaleString()}</span>
                 <HelpTip
                   title="Cómo apostar en el paño"
-                  body="Elige primero tu ficha abajo ($1–$500). Selecciona un modo interno (Pleno, Caballo, Calle, Cuadro o Seisena) y haz clic en cualquier número, o haz clic directo en 0, 00, Cesta, Docenas, Columnas y Rojo/Negro."
+                  body="Elige primero tu ficha abajo ($1–$500). Selecciona un modo interno (Pleno, Caballo, Calle, Cuadro o Seisena) y toca cualquier número, o toca directo en 0, 00, Cesta, Docenas, Columnas y Rojo/Negro."
                   tip="También puedes pulsar 'Girar Rueda' sin fichas para observar la física libre."
                   align="right"
                 />
               </div>
             </div>
 
-            {/* Felt Grid */}
-            <div className="overflow-x-auto">
-              <div className="min-w-[740px] grid grid-cols-[54px_repeat(12,minmax(0,1fr))_54px] gap-1">
+            {/* Felt Grid (horizontally scrollable with generous touch hitboxes on phones/tablets) */}
+            <div className="overflow-x-auto pb-1">
+              <div className="min-w-[700px] sm:min-w-[740px] grid grid-cols-[56px_repeat(12,minmax(0,1fr))_54px] gap-1">
                 {/* 0 and 00 Column spanning 3 rows */}
                 <div className="row-span-3 grid grid-rows-2 gap-1">
                   {(['00', '0'] as const).map((z) => (
@@ -325,7 +356,7 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                       type="button"
                       disabled={spinning}
                       onClick={() => placeTypedBet('straight', `Pleno ${z}`, { numbers: [z] })}
-                      className="relative flex items-center justify-center rounded bg-[#057A55] hover:bg-[#059669] border border-[#C9A24D]/45 font-mono tabular-nums text-sm font-bold text-white transition-colors"
+                      className="relative flex items-center justify-center rounded bg-[#057A55] hover:bg-[#059669] active:scale-[0.97] border border-[#C9A24D]/45 font-mono tabular-nums text-sm font-bold text-white transition-all"
                     >
                       {z}
                       {renderChipMarker(betAmountByKey[`straight:${z}`])}
@@ -348,7 +379,7 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                             type="button"
                             disabled={spinning}
                             onClick={() => handleNumberClick(num)}
-                            className={`relative h-9 rounded font-mono tabular-nums text-xs font-bold text-white border transition-colors ${
+                            className={`relative h-11 sm:h-9 rounded font-mono tabular-nums text-xs font-bold text-white border active:scale-[0.96] transition-all ${
                               color === 'red'
                                 ? 'bg-[#991B1B] hover:bg-[#B91C1C] border-white/15'
                                 : 'bg-[#141920] hover:bg-[#1F2732] border-white/15'
@@ -363,7 +394,7 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                         type="button"
                         disabled={spinning}
                         onClick={() => placeTypedBet('column', colLabel, { selection: colId })}
-                        className="relative h-9 rounded bg-[#09291C] hover:bg-[#124531] border border-[#C9A24D]/40 text-[11px] font-semibold text-emerald-100 transition-colors"
+                        className="relative h-11 sm:h-9 rounded bg-[#09291C] hover:bg-[#124531] active:scale-[0.96] border border-[#C9A24D]/40 text-[11px] font-semibold text-emerald-100 transition-all"
                       >
                         2:1
                         {renderChipMarker(betAmountByKey[`column:${colId}`])}
@@ -386,7 +417,7 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                     type="button"
                     disabled={spinning}
                     onClick={() => placeTypedBet('dozen', d.label, { selection: d.id })}
-                    className="relative col-span-4 h-8 rounded bg-[#09291C] hover:bg-[#124531] border border-[#C9A24D]/35 text-xs font-semibold text-emerald-50 transition-colors"
+                    className="relative col-span-4 h-10 sm:h-8 rounded bg-[#09291C] hover:bg-[#124531] active:scale-[0.98] border border-[#C9A24D]/35 text-xs font-semibold text-emerald-50 transition-all"
                   >
                     {d.label}
                     {renderChipMarker(betAmountByKey[`dozen:${d.id}`])}
@@ -411,7 +442,7 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                     type="button"
                     disabled={spinning}
                     onClick={() => placeTypedBet('even_money', o.label, { selection: o.id })}
-                    className={`relative col-span-2 h-8 rounded border border-[#C9A24D]/35 text-xs font-semibold text-white transition-colors ${o.cls}`}
+                    className={`relative col-span-2 h-10 sm:h-8 rounded border border-[#C9A24D]/35 text-xs font-semibold text-white active:scale-[0.97] transition-all ${o.cls}`}
                   >
                     {o.label}
                     {renderChipMarker(betAmountByKey[`even_money:${o.id}`])}
@@ -422,56 +453,58 @@ export const BettingDock: React.FC<BettingDockProps> = ({
             </div>
           </div>
 
-          {/* Bottom Controls Bar: Chip Rack + Actions + Primary Spin CTA */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[#141A21] border-t border-white/8">
+          {/* Bottom Controls Bar: Touch-Friendly Chip Rack + Actions + Primary Spin CTA */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 bg-[#141A21] border-t border-white/8">
             {/* Chip Selector */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 mr-1">Ficha</span>
-              {CHIPS.map((val) => {
-                const active = selectedChip === val;
-                return (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => {
-                      setSelectedChip(val);
-                      soundEngine.playChip(val);
-                    }}
-                    className={`w-9 h-9 rounded-full border-2 border-dashed font-mono tabular-nums text-[11px] font-bold flex items-center justify-center transition-transform ${
-                      CHIP_STYLES[val]
-                    } ${active ? 'scale-110 ring-2 ring-[#DFC07A] ring-offset-2 ring-offset-[#141A21]' : 'opacity-80 hover:opacity-100'}`}
-                  >
-                    {val}
-                  </button>
-                );
-              })}
+            <div className="flex items-center justify-between sm:justify-start gap-2 overflow-x-auto no-scrollbar py-0.5">
+              <span className="text-xs text-slate-400 mr-0.5 shrink-0">Ficha</span>
+              <div className="flex items-center gap-2 sm:gap-2">
+                {CHIPS.map((val) => {
+                  const active = selectedChip === val;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => {
+                        setSelectedChip(val);
+                        soundEngine.playChip(val);
+                      }}
+                      className={`w-11 h-11 sm:w-9 sm:h-9 rounded-full border-2 border-dashed font-mono tabular-nums text-[11px] font-bold flex items-center justify-center shrink-0 transition-transform ${
+                        CHIP_STYLES[val]
+                      } ${active ? 'scale-105 sm:scale-110 ring-2 ring-[#DFC07A] ring-offset-2 ring-offset-[#141A21]' : 'opacity-80 hover:opacity-100'}`}
+                    >
+                      {val}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Table Actions */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 disabled={spinning || bets.length === 0}
                 onClick={onUndoBet}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[42px] sm:min-h-[36px] rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
               >
                 <Undo2 className="w-3.5 h-3.5" />
-                Deshacer
+                <span className="hidden sm:inline">Deshacer</span>
               </button>
               <button
                 type="button"
                 disabled={spinning || bets.length === 0}
                 onClick={onClearBets}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[42px] sm:min-h-[36px] rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Limpiar
+                <span className="hidden sm:inline">Limpiar</span>
               </button>
               <button
                 type="button"
                 disabled={spinning || bets.length === 0}
                 onClick={onDoubleBets}
-                className="px-3 py-2 rounded-lg bg-[#1A222B] border border-white/10 text-xs font-mono font-semibold text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+                className="px-3 min-h-[42px] sm:min-h-[36px] rounded-lg bg-[#1A222B] border border-white/10 text-xs font-mono font-semibold text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
               >
                 2x
               </button>
@@ -479,26 +512,27 @@ export const BettingDock: React.FC<BettingDockProps> = ({
                 type="button"
                 disabled={spinning || lastBets.length === 0}
                 onClick={onRepeatBets}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 min-h-[42px] sm:min-h-[36px] rounded-lg bg-[#1A222B] border border-white/10 text-xs font-medium text-slate-200 hover:border-white/25 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Repetir
+                <span className="hidden sm:inline">Repetir</span>
               </button>
               <button
                 type="button"
                 disabled={spinning}
                 onClick={() => onQuickSpins(50)}
-                title="Generar 50 giros rápidos de observación en Python para alimentar la analítica"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1A222B] border border-[#C9A24D]/35 text-xs font-medium text-[#DFC07A] hover:bg-[#222C38] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+                title="Generar 50 giros rápidos de observación para alimentar la analítica"
+                className="flex items-center justify-center gap-1.5 px-3 min-h-[42px] sm:min-h-[36px] rounded-lg bg-[#1A222B] border border-[#C9A24D]/35 text-xs font-medium text-[#DFC07A] hover:bg-[#222C38] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
               >
                 <FastForward className="w-3.5 h-3.5" />
-                +50 Muestra
+                +50
+                <span className="hidden sm:inline"> Muestra</span>
               </button>
               <button
                 type="button"
                 disabled={spinning}
                 onClick={onSpin}
-                className="flex items-center gap-2 px-5 py-2 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold tracking-wide disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 min-h-[44px] sm:min-h-[36px] rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold tracking-wide disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 {spinning ? 'Girando...' : 'Girar Rueda'}

@@ -170,7 +170,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
     const theoryY = toY(res.theoretical_rtp_pct);
 
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-[220px]">
+      <div className="overflow-x-auto">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[460px] h-[200px] sm:h-[220px]">
         {/* Y Grid */}
         {[minY, (minY + maxY) / 2, maxY].map((tick, idx) => {
           const y = toY(tick);
@@ -236,6 +237,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           Giro {res.num_spins.toLocaleString()}
         </text>
       </svg>
+      </div>
     );
   };
 
@@ -260,7 +262,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
     const baseLineY = toY(res.initial_bankroll);
 
     return (
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-[220px]">
+      <div className="overflow-x-auto">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[460px] h-[200px] sm:h-[220px]">
         {[minY, res.initial_bankroll, maxY].map((val, i) => {
           const y = toY(val);
           return (
@@ -323,53 +326,54 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           Hasta {res.spins_per_session} giros · 5 sesiones muestrales
         </text>
       </svg>
+      </div>
     );
   };
 
   return (
-    <div className="max-w-[1360px] mx-auto px-6 py-7 space-y-6">
+    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 sm:space-y-6">
       {/* Header & Mode Switch */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-4 sm:pb-5">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#F5EFE2] tracking-wide">
+          <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold text-[#F5EFE2] tracking-wide">
             Simulador Monte Carlo y Backtester de Estrategias
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">
             Cálculo masivo en Python 3.11 · Convergencia de esperanza matemática y auditoría de sistemas de progresión
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={onOpenHelp}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[42px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141A21] border border-white/12 text-xs font-medium text-[#DFC07A] hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             Ayuda
           </button>
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#141A21] border border-white/10">
+          <div className="flex flex-1 sm:flex-initial items-center gap-1 p-1 rounded-lg bg-[#141A21] border border-white/10">
             <button
               type="button"
               onClick={() => setSubTab('monte_carlo')}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[38px] sm:min-h-0 flex-1 sm:flex-initial px-3 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 subTab === 'monte_carlo'
                   ? 'bg-[#C9A24D] text-[#0B0F13]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              Simulador Monte Carlo
+              Monte Carlo
             </button>
             <button
               type="button"
               onClick={() => setSubTab('backtest')}
-              className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[38px] sm:min-h-0 flex-1 sm:flex-initial px-3 sm:px-4 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 subTab === 'backtest'
                   ? 'bg-[#C9A24D] text-[#0B0F13]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              Probador de Estrategias
+              Estrategias
             </button>
           </div>
         </div>
@@ -411,7 +415,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     key={v}
                     type="button"
                     onClick={() => setMcSpins(v)}
-                    className="flex-1 py-1 rounded bg-[#0E1319] border border-white/8 font-mono tabular-nums text-[11px] text-slate-300 hover:border-[#C9A24D]/50"
+                    className="min-h-[36px] sm:min-h-0 flex-1 py-1 rounded bg-[#0E1319] border border-white/8 font-mono tabular-nums text-[11px] text-slate-300 hover:border-[#C9A24D]/50"
                   >
                     {v >= 1000 ? `${v / 1000}k` : v}
                   </button>
@@ -419,13 +423,13 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs text-slate-400 mb-1.5">Motor Python</label>
                 <select
                   value={mcEngine}
                   onChange={(e) => setMcEngine(e.target.value as EngineType)}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 >
                   <option value="csprng">CSPRNG (secrets)</option>
                   <option value="prng_mt">Mersenne Twister</option>
@@ -439,18 +443,18 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   type="number"
                   value={mcSeed}
                   onChange={(e) => setMcSeed(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs text-slate-400 mb-1.5">Apuesta de Referencia</label>
                 <select
                   value={mcBetProfile}
                   onChange={(e) => setMcBetProfile(e.target.value as typeof mcBetProfile)}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 >
                   <option value="red">Rojo 1:1 (5.26% edge)</option>
                   <option value="dozen1">1ª Docena 2:1 (5.26% edge)</option>
@@ -466,27 +470,27 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   max={5000}
                   value={mcUnitBet}
                   onChange={(e) => setMcUnitBet(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[42px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-2 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
             </div>
 
-            <div className="space-y-2 pt-1">
-              <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <div className="space-y-2.5 pt-1">
+              <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={mcUseBias}
                   onChange={(e) => setMcUseBias(e.target.checked)}
-                  className="accent-[#C9A24D]"
+                  className="mt-0.5 accent-[#C9A24D]"
                 />
                 Aplicar sesgo mecánico / inclinación configurada en Admin
               </label>
-              <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+              <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={mcSurrender}
                   onChange={(e) => setMcSurrender(e.target.checked)}
-                  className="accent-[#C9A24D]"
+                  className="mt-0.5 accent-[#C9A24D]"
                 />
                 Activar regla Surrender de Atlantic City (2.63% en suertes)
               </label>
@@ -495,7 +499,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
             <button
               type="submit"
               disabled={mcLoading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold disabled:opacity-50 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold disabled:opacity-50 transition-colors"
             >
               {mcLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
               {mcLoading ? 'Ejecutando en Python...' : 'Ejecutar Simulación Monte Carlo'}
@@ -562,8 +566,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#141A21] border border-white/8 p-5">
-                  <div className="flex items-center justify-between mb-2">
+                <div className="rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <h3 className="text-sm font-semibold text-white">
                       Curva de Convergencia RTP (Ley de los Grandes Números)
                     </h3>
@@ -607,7 +611,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                       key={st.id}
                       type="button"
                       onClick={() => toggleStrategy(st.id)}
-                      className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium text-left transition-colors ${
+                      className={`min-h-[40px] sm:min-h-0 px-2.5 py-1.5 rounded-lg border text-xs font-medium text-left transition-colors ${
                         active
                           ? 'bg-[#C9A24D]/15 border-[#C9A24D] text-[#DFC07A]'
                           : 'bg-[#0B0F13] border-white/10 text-slate-400 hover:text-slate-200'
@@ -629,7 +633,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   max={1000000}
                   value={btBankroll}
                   onChange={(e) => setBtBankroll(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
               <div>
@@ -640,7 +644,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   max={5000}
                   value={btBaseBet}
                   onChange={(e) => setBtBaseBet(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
               <div>
@@ -651,7 +655,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   max={3000}
                   value={btSpins}
                   onChange={(e) => setBtSpins(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
               <div>
@@ -662,7 +666,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   max={120}
                   value={btSessions}
                   onChange={(e) => setBtSessions(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
               <div>
@@ -673,7 +677,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   max={1000000}
                   value={btStopWin}
                   onChange={(e) => setBtStopWin(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
               <div>
@@ -684,17 +688,17 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   max={250000}
                   value={btTableMax}
                   onChange={(e) => setBtTableMax(Number(e.target.value))}
-                  className="w-full rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-xs text-white focus:outline-none focus:border-[#C9A24D]"
+                  className="w-full min-h-[40px] sm:min-h-0 rounded-lg bg-[#0B0F13] border border-white/12 px-2.5 py-1.5 font-mono tabular-nums text-sm sm:text-xs text-white focus:outline-none focus:border-[#C9A24D]"
                 />
               </div>
             </div>
 
-            <label className="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={btUseBias}
                 onChange={(e) => setBtUseBias(e.target.checked)}
-                className="accent-[#C9A24D]"
+                className="mt-0.5 accent-[#C9A24D]"
               />
               Usar sesgo mecánico activo de la rueda
             </label>
@@ -702,7 +706,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
             <button
               type="submit"
               disabled={btLoading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold disabled:opacity-50 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#C9A24D] hover:bg-[#DFC07A] text-[#0B0F13] text-xs font-bold disabled:opacity-50 transition-colors"
             >
               {btLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-current" />}
               {btLoading ? 'Evaluando en Python...' : 'Ejecutar Backtest Comparativo'}
@@ -748,8 +752,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                 </div>
 
                 {/* Comparative Table */}
-                <div className="rounded-xl bg-[#141A21] border border-white/8 p-5 overflow-x-auto">
-                  <div className="flex items-center justify-between mb-3">
+                <div className="rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5 overflow-x-auto">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <h3 className="text-sm font-semibold text-white">
                       Resultados Comparativos ({btResult.num_sessions} sesiones × {btResult.spins_per_session} giros)
                     </h3>
@@ -757,7 +761,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                       Python: {btResult.elapsed_ms} ms
                     </span>
                   </div>
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full min-w-[620px] text-left border-collapse text-xs">
                     <thead className="text-slate-400 border-b border-white/10">
                       <tr>
                         <th className="py-2 pr-3 font-medium">Estrategia</th>
@@ -819,8 +823,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
       )}
 
       {/* Saved SQLite Experiments Log */}
-      <div className="rounded-xl bg-[#141A21] border border-white/8 p-5">
-        <div className="flex items-center justify-between mb-3">
+      <div className="rounded-xl bg-[#141A21] border border-white/8 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
             <h3 className="text-sm font-semibold text-white">
               Historial de Experimentos Guardados (SQLite)
@@ -832,7 +836,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           <button
             type="button"
             onClick={() => rouletteApi.downloadExport('csv', 'experiments')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[40px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B0F13] border border-white/12 text-xs font-medium text-slate-200 hover:border-[#C9A24D]/60 transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             Exportar Experimentos CSV
