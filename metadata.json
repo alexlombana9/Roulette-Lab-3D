@@ -1,0 +1,6 @@
+{
+  "name": "Roulette Lab 3D",
+  "description": "Laboratorio interactivo en 3D de ruleta americana con motor analítico, físico, Monte Carlo y backtesting en Python.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
