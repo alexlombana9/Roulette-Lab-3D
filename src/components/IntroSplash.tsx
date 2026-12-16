@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2 } from 'lucide-react';
 import { soundEngine } from '../utils/sound';
 
 interface IntroSplashProps {
@@ -20,8 +21,12 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
   const [progress, setProgress] = useState(0);
   const [exiting, setExiting] = useState(false);
   const [minElapsed, setMinElapsed] = useState(false);
+  const [audioPlayed, setAudioPlayed] = useState(false);
+  const [enteringWithAudio, setEnteringWithAudio] = useState(false);
+
   const completedRef = useRef(false);
   const exitingRef = useRef(false);
+  const enteringRef = useRef(false);
   const introPlayedRef = useRef(false);
   const appReadyRef = useRef(appReady);
   appReadyRef.current = appReady;
@@ -31,60 +36,57 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const triggerExit = (fromUserAction = false) => {
-    if (exitingRef.current) return;
-    exitingRef.current = true;
-    setProgress(100);
-    setExiting(true);
-    if (fromUserAction || introPlayedRef.current) {
-      soundEngine.playIntroReveal();
-    }
-    const exitMs = reducedMotion ? 160 : 620;
-    window.setTimeout(() => {
-      if (!completedRef.current) {
-        completedRef.current = true;
-        onComplete();
+  const finishExit = useCallback(
+    (playRevealChime: boolean) => {
+      if (exitingRef.current) return;
+      exitingRef.current = true;
+      setProgress(100);
+      setExiting(true);
+      if (playRevealChime) {
+        soundEngine.playIntroReveal();
       }
-    }, exitMs);
-  };
+      const exitMs = reducedMotion ? 160 : 620;
+      window.setTimeout(() => {
+        if (!completedRef.current) {
+          completedRef.current = true;
+          onComplete();
+        }
+      }, exitMs);
+    },
+    [onComplete, reducedMotion],
+  );
 
-  // Play signature startup sound on entry (with automatic unlock if browser suspends autoplay)
+  // Attempt immediate startup audio on mount (works when browser permits autoplay).
+  // If browser autoplay policy suspends AudioContext on a cold published visit,
+  // arm a tap/key unlock during loading AND present the gold "Entrar al Laboratorio" button at 100%.
   useEffect(() => {
-    const started = soundEngine.playIntroStartup();
-    if (started) {
+    const startedImmediately = soundEngine.playIntroStartup();
+    if (startedImmediately) {
       introPlayedRef.current = true;
+      setAudioPlayed(true);
       return;
     }
 
-    const unlockAndPlay = () => {
-      if (introPlayedRef.current || exitingRef.current) return;
-      // Resume graph inside the user gesture, then fire the intro chord
-      const ok = soundEngine.playIntroStartup();
+    const onEarlyGesture = async () => {
+      if (introPlayedRef.current || exitingRef.current || enteringRef.current) return;
+      const ok = await soundEngine.unlockAndPlayIntro();
       if (ok) {
         introPlayedRef.current = true;
-      } else {
-        // AudioContext.resume() resolves on next microtask after user gesture
-        window.setTimeout(() => {
-          if (!introPlayedRef.current && !exitingRef.current) {
-            if (soundEngine.playIntroStartup()) {
-              introPlayedRef.current = true;
-            }
-          }
-        }, 40);
+        setAudioPlayed(true);
       }
     };
 
-    window.addEventListener('pointerdown', unlockAndPlay, { passive: true });
-    window.addEventListener('keydown', unlockAndPlay, { passive: true });
+    window.addEventListener('pointerdown', onEarlyGesture, { once: true, passive: true });
+    window.addEventListener('keydown', onEarlyGesture, { once: true, passive: true });
     return () => {
-      window.removeEventListener('pointerdown', unlockAndPlay);
-      window.removeEventListener('keydown', unlockAndPlay);
+      window.removeEventListener('pointerdown', onEarlyGesture);
+      window.removeEventListener('keydown', onEarlyGesture);
     };
   }, []);
 
-  // Single continuous RAF progress animation (holds gracefully at 88% if backend is still loading)
+  // Single continuous RAF progress animation (holds smoothly at 88% if backend is still loading)
   useEffect(() => {
-    const minDuration = reducedMotion ? 650 : 2300;
+    const minDuration = reducedMotion ? 600 : 1850;
     const start = performance.now();
     let rafId = 0;
 
@@ -109,27 +111,60 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
     return () => window.cancelAnimationFrame(rafId);
   }, [reducedMotion]);
 
-  // Trigger smooth curtain fade once both minimum showcase time and real app readiness complete
+  // Keep progress snapped to 100% once backend is ready and min showcase time elapsed
   useEffect(() => {
-    if (minElapsed && appReady && !exitingRef.current) {
+    if (minElapsed && appReady && !exitingRef.current && !enteringRef.current) {
       setProgress(100);
-      const settleTimer = window.setTimeout(() => {
-        triggerExit(false);
-      }, reducedMotion ? 80 : 220);
-      return () => window.clearTimeout(settleTimer);
+      // Auto-enter smoothly ONLY when startup audio already played (autoplay allowed or early tap).
+      // Otherwise wait for the user's single click on "Entrar al Laboratorio" so they always hear the startup chime!
+      if (audioPlayed) {
+        const settleTimer = window.setTimeout(() => {
+          finishExit(true);
+        }, reducedMotion ? 100 : 420);
+        return () => window.clearTimeout(settleTimer);
+      }
     }
-  }, [minElapsed, appReady, reducedMotion]);
+  }, [minElapsed, appReady, audioPlayed, finishExit, reducedMotion]);
 
-  // Allow Escape or Enter to skip cleanly once backend is ready
+  const handleEnterWithAudio = useCallback(async () => {
+    if (exitingRef.current || enteringRef.current) return;
+    enteringRef.current = true;
+    setEnteringWithAudio(true);
+
+    if (!introPlayedRef.current) {
+      const ok = await soundEngine.unlockAndPlayIntro();
+      if (ok) {
+        introPlayedRef.current = true;
+        setAudioPlayed(true);
+      }
+      // Let the lush startup chime bloom cleanly before lifting the curtain
+      window.setTimeout(() => {
+        finishExit(false);
+      }, reducedMotion ? 140 : 880);
+    } else {
+      finishExit(true);
+    }
+  }, [finishExit, reducedMotion]);
+
+  const handleEnterSilent = () => {
+    if (exitingRef.current) return;
+    finishExit(false);
+  };
+
+  // Allow Enter to start with audio, or Escape to exit immediately
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === 'Enter') {
-        triggerExit(true);
+      if (e.key === 'Escape') {
+        finishExit(false);
+      } else if (e.key === 'Enter' && appReadyRef.current) {
+        void handleEnterWithAudio();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [finishExit, handleEnterWithAudio]);
+
+  const awaitingUserEntry = minElapsed && appReady && !audioPlayed;
 
   return (
     <div
@@ -153,7 +188,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
       {/* Centered Presentation Stage */}
       <div className="relative z-10 max-w-xl w-full flex flex-col items-center text-center">
         {/* Precision 38-Pocket American Roulette Brass Emblem */}
-        <div className="intro-fade-up [animation-delay:60ms] relative w-28 h-28 sm:w-32 sm:h-32 mb-8 flex items-center justify-center">
+        <div className="intro-fade-up [animation-delay:60ms] relative w-24 h-24 sm:w-32 sm:h-32 mb-6 sm:mb-8 flex items-center justify-center">
           <svg
             viewBox="0 0 160 160"
             className="w-full h-full overflow-visible"
@@ -230,7 +265,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
         </div>
 
         {/* Project Title */}
-        <h1 className="intro-fade-up [animation-delay:180ms] font-[family-name:var(--font-display)] text-[clamp(2.1rem,4.6vw,3.35rem)] font-semibold tracking-[0.06em] text-[#F5EFE2] leading-tight text-balance">
+        <h1 className="intro-fade-up [animation-delay:180ms] font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,3.35rem)] font-semibold tracking-[0.06em] text-[#F5EFE2] leading-tight text-balance">
           Roulette Lab 3D
         </h1>
 
@@ -242,7 +277,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
         {/* Expanding Hairline Brass Divider */}
         <div
           aria-hidden="true"
-          className="intro-rule-expand [animation-delay:400ms] mt-7 mb-7 h-px w-36 bg-gradient-to-r from-transparent via-[#C9A24D]/80 to-transparent"
+          className="intro-rule-expand [animation-delay:400ms] mt-6 sm:mt-7 mb-6 sm:mb-7 h-px w-36 bg-gradient-to-r from-transparent via-[#C9A24D]/80 to-transparent"
         />
 
         {/* Creator Attribution */}
@@ -260,29 +295,58 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ appReady, onComplete }
           </div>
         </div>
 
-        {/* Hairline Fluid Progress Bar */}
-        <div className="intro-fade-up [animation-delay:580ms] mt-10 w-60 sm:w-72">
+        {/* Hairline Fluid Progress Bar OR Ready-to-Enter Audio Gate */}
+        <div className="intro-fade-up [animation-delay:580ms] mt-8 sm:mt-10 w-64 sm:w-72 flex flex-col items-center">
           <div className="h-[2px] w-full rounded-full bg-white/15 overflow-hidden">
             <div
               className="h-full w-full origin-left bg-gradient-to-r from-[#C9A24D] via-[#F0D694] to-[#C9A24D] transition-transform duration-200 ease-out"
               style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
-          <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-300">
-            <span>{appReady && progress >= 98 ? 'Mesa lista' : 'Calibrando mesa 3D y motor Python'}</span>
+          <div className="w-full mt-2.5 flex items-center justify-between text-[11px] text-slate-300">
+            <span>
+              {enteringWithAudio
+                ? 'Iniciando sonido y mesa 3D...'
+                : appReady && progress >= 98
+                  ? 'Mesa 3D calibrada'
+                  : 'Calibrando mesa 3D y motor analítico'}
+            </span>
             <span className="font-mono tabular-nums text-[#E6CA88]">{progress}%</span>
           </div>
+
+          {awaitingUserEntry && (
+            <div className="mt-6 flex flex-col items-center gap-2.5 w-full">
+              <button
+                type="button"
+                disabled={enteringWithAudio}
+                onClick={handleEnterWithAudio}
+                className="w-full min-h-[46px] flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#C9A24D] hover:bg-[#DFC07A] active:scale-[0.98] text-[#0B0F13] text-xs sm:text-sm font-bold tracking-wide shadow-lg transition-all disabled:opacity-75"
+              >
+                <Volume2 className="w-4 h-4 shrink-0" />
+                {enteringWithAudio ? 'Entrando al Laboratorio...' : 'Entrar al Laboratorio'}
+              </button>
+              <button
+                type="button"
+                onClick={handleEnterSilent}
+                className="px-3 py-1.5 text-[11px] text-slate-400 hover:text-slate-200 transition-colors"
+              >
+                Entrar sin sonido
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Discreet Skip Action */}
-      <button
-        type="button"
-        onClick={() => triggerExit(true)}
-        className="intro-fade-up [animation-delay:750ms] absolute bottom-7 px-4 py-2 text-xs text-slate-300 hover:text-[#F5EFE2] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A24D] rounded-md"
-      >
-        Entrar directamente
-      </button>
+      {/* Discreet Skip Action (shown only during active progress before button appears) */}
+      {!awaitingUserEntry && (
+        <button
+          type="button"
+          onClick={handleEnterWithAudio}
+          className="intro-fade-up [animation-delay:750ms] absolute bottom-7 px-4 py-2 text-xs text-slate-300 hover:text-[#F5EFE2] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A24D] rounded-md"
+        >
+          Entrar directamente
+        </button>
+      )}
     </div>
   );
 };

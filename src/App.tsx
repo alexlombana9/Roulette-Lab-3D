@@ -73,11 +73,9 @@ export default function App() {
   const [lastSettledSpin, setLastSettledSpin] = useState<SpinRecord | null>(null);
   const pendingSpinPayloadRef = useRef<SpinResponsePayload | null>(null);
 
-  // 3D Camera, Audio, Optional Music & Dock collapse state (auto-collapsed on phones for unobstructed 3D view)
+  // 3D Camera, Audio, Optional Music & Dock collapse state (open by default on all viewports)
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('table');
-  const [dockCollapsed, setDockCollapsed] = useState<boolean>(
-    () => typeof window !== 'undefined' && window.innerWidth < 768,
-  );
+  const [dockCollapsed, setDockCollapsed] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [musicVolume, setMusicVolume] = useState(0.35);
@@ -520,7 +518,7 @@ export default function App() {
           <>
             {/* LIVE 3D ROULETTE VIEW */}
             {activeTab === 'table' && (
-              <div className="relative flex-1 h-[calc(100dvh-6.5rem)] md:h-[calc(100dvh-3.5rem)] w-full overflow-hidden">
+              <div className="relative w-full h-[calc(100dvh-6.5rem-env(safe-area-inset-bottom,0px))] md:h-[calc(100dvh-3.5rem)] overflow-hidden shrink-0">
                 <RouletteScene3D
                   activeSpin={activeSpinAnim}
                   cameraPreset={cameraPreset}

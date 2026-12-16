@@ -225,11 +225,11 @@ export const BettingDock: React.FC<BettingDockProps> = ({
         )}
       </div>
 
-      {/* Main Dock Container — solid opaque dark surface, scrollable sheet on mobile/tablet */}
+      {/* Main Dock Container — solid opaque dark surface, balanced split sheet on phones/tablets */}
       {!collapsed && (
-        <div className="pointer-events-auto w-full max-w-[1180px] max-h-[60dvh] sm:max-h-[68dvh] lg:max-h-none overflow-y-auto overscroll-contain rounded-xl bg-[#0F141A] border border-white/10 shadow-2xl">
+        <div className="pointer-events-auto w-full max-w-[1180px] max-h-[48dvh] sm:max-h-[58dvh] lg:max-h-none flex flex-col overflow-hidden rounded-xl bg-[#0F141A] border border-white/10 shadow-2xl">
           {/* Top Summary & Recent Numbers Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-white/8 bg-[#141A21]">
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-1.5 sm:py-2.5 border-b border-white/8 bg-[#141A21]">
             <div className="flex flex-wrap items-center gap-x-3.5 sm:gap-x-5 gap-y-1 text-xs">
               <div>
                 <span className="text-slate-400">Banca</span>
@@ -299,8 +299,8 @@ export const BettingDock: React.FC<BettingDockProps> = ({
             </div>
           </div>
 
-          {/* Interactive American Roulette Felt */}
-          <div className="px-3 sm:px-4 py-2.5 sm:py-3 bg-[#0B2E20]">
+          {/* Interactive American Roulette Felt (scrolls cleanly inside sheet on compact phones) */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 sm:px-4 py-2 sm:py-3 bg-[#0B2E20]">
             {/* Inside Bet Mode Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div className="max-w-full flex items-center gap-1 bg-[#092117] p-1 rounded-lg border border-white/10 overflow-x-auto no-scrollbar">
@@ -456,8 +456,8 @@ export const BettingDock: React.FC<BettingDockProps> = ({
             </div>
           </div>
 
-          {/* Bottom Controls Bar: Touch-Friendly Chip Rack + Actions + Primary Spin CTA */}
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 bg-[#141A21] border-t border-white/8">
+          {/* Bottom Controls Bar: Pinned Touch-Friendly Chip Rack + Actions + Primary Spin CTA */}
+          <div className="shrink-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 bg-[#141A21] border-t border-white/8">
             {/* Chip Selector */}
             <div className="flex items-center justify-between sm:justify-start gap-2 overflow-x-auto no-scrollbar py-0.5">
               <span className="text-xs text-slate-400 mr-0.5 shrink-0">Ficha</span>

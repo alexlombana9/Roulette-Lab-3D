@@ -87,6 +87,34 @@ class CasinoSoundEngine {
     return this.ctx;
   }
 
+  /**
+   * Explicitly unlocks Web Audio inside a user gesture (including iOS Safari silent-buffer prime)
+   * and immediately fires the signature intro startup sound once the AudioContext is running.
+   */
+  public async unlockAndPlayIntro(): Promise<boolean> {
+    if (!this.enabled) return false;
+    const ctx = this.ensureGraph();
+    if (!ctx) return false;
+
+    try {
+      // Prime iOS Safari / WebKit audio hardware inside the user gesture
+      const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const src = ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(ctx.destination);
+      src.start(0);
+
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+    } catch {
+      return false;
+    }
+
+    if (ctx.state !== 'running') return false;
+    return this.playIntroStartup();
+  }
+
   /** Synthesize one physical clay/ceramic chip impact at exact AudioContext timestamp `t`. */
   private triggerSingleClayChip(
     ctx: AudioContext,
@@ -341,7 +369,7 @@ class CasinoSoundEngine {
     if (!ctx || !this.sfxGain || !this.noiseBuffer) return false;
     if (ctx.state !== 'running') return false;
 
-    const now = ctx.currentTime + 0.03;
+    const now = ctx.currentTime + 0.025;
 
     // 1. Warm obsidian velvet pad swell (D2 + A2 + F#3)
     const padFilter = ctx.createBiquadFilter();
