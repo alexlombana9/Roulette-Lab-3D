@@ -4,6 +4,7 @@ import { AdminView } from './components/AdminView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { BettingDock } from './components/BettingDock';
 import { GuideView } from './components/GuideView';
+import { IntroSplash } from './components/IntroSplash';
 import {
   ContextHelpDrawer,
   GUIDED_TOUR_STEPS,
@@ -41,6 +42,7 @@ export default function App() {
   const [labState, setLabState] = useState<LabStatePayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [introVisible, setIntroVisible] = useState(true);
 
   // Betting & 3D Spin state
   const [bets, setBets] = useState<PlacedBet[]>([]);
@@ -328,6 +330,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0B0F13] text-[#EEF1F4]">
+      {introVisible && (
+        <IntroSplash
+          appReady={!loading}
+          onComplete={() => setIntroVisible(false)}
+        />
+      )}
+
       {/* Top Bar Contract: Exactly 3 Zones separated by gap-8 */}
       <header className="relative z-40 h-14 px-6 border-b border-white/8 bg-[#0E1318] flex items-center justify-between gap-8 shrink-0">
         {/* Zone 1: Single text element Brand Wordmark */}

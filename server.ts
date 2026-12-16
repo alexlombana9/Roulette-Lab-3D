@@ -1,8 +1,10 @@
-import { spawn, type ChildProcess } from 'child_process';
+import { spawn, spawnSync, type ChildProcess } from 'child_process';
 import express, { type Request, type Response } from 'express';
+import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createNodeFallbackApiRouter } from './server_engine.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,19 +28,54 @@ const ALLOWED_API_PREFIXES = new Set([
 ]);
 
 let pythonProc: ChildProcess | null = null;
+let pythonAvailable = false;
 let shuttingDown = false;
+let pythonBinary: string | null = null;
 
-function startPythonEngine(): void {
+function detectPython3Binary(): string | null {
+  if (!fs.existsSync(PYTHON_SCRIPT)) return null;
+  for (const bin of ['python3', 'python']) {
+    try {
+      const check = spawnSync(bin, ['--version'], {
+        encoding: 'utf-8',
+        shell: false,
+        timeout: 2000,
+      });
+      const out = `${check.stdout || ''} ${check.stderr || ''}`;
+      if (check.status === 0 && /Python 3\./i.test(out)) {
+        return bin;
+      }
+    } catch {
+      // Binary not available on this host
+    }
+  }
+  return null;
+}
+
+function startPythonEngine(bin: string): void {
   if (shuttingDown) return;
-  pythonProc = spawn('python3', [PYTHON_SCRIPT], {
-    cwd: __dirname,
-    env: {
-      ...process.env,
-      PYTHON_ENGINE_PORT: String(PYTHON_PORT),
-      PYTHONUNBUFFERED: '1',
-    },
-    stdio: ['ignore', 'pipe', 'pipe'],
-    shell: false,
+  try {
+    pythonProc = spawn(bin, [PYTHON_SCRIPT], {
+      cwd: __dirname,
+      env: {
+        ...process.env,
+        PYTHON_ENGINE_PORT: String(PYTHON_PORT),
+        PYTHONUNBUFFERED: '1',
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      shell: false,
+    });
+  } catch (err) {
+    console.warn('[server] Could not spawn Python engine; using native Node.js engine:', err);
+    pythonProc = null;
+    pythonAvailable = false;
+    return;
+  }
+
+  pythonProc.on('error', (err) => {
+    console.warn('[server] Python engine spawn error; falling back to Node.js engine:', err.message);
+    pythonProc = null;
+    pythonAvailable = false;
   });
 
   pythonProc.stdout?.on('data', (chunk: Buffer) => {
@@ -49,30 +86,36 @@ function startPythonEngine(): void {
   });
   pythonProc.on('exit', (code) => {
     pythonProc = null;
-    if (!shuttingDown) {
+    if (!shuttingDown && pythonAvailable && pythonBinary) {
       console.error(`[server] Python engine exited with code ${code}, restarting in 1s...`);
-      setTimeout(startPythonEngine, 1000);
+      setTimeout(() => {
+        if (pythonBinary) startPythonEngine(pythonBinary);
+      }, 1000);
     }
   });
 }
 
-function waitForPythonReady(timeoutMs = 10000): Promise<void> {
+function waitForPythonReady(timeoutMs = 6000): Promise<boolean> {
   const start = Date.now();
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const check = () => {
+      if (!pythonProc) {
+        resolve(false);
+        return;
+      }
       const req = http.get(`http://127.0.0.1:${PYTHON_PORT}/health`, (res) => {
         res.resume();
         if (res.statusCode === 200) {
-          resolve();
+          resolve(true);
         } else if (Date.now() - start > timeoutMs) {
-          reject(new Error('Python analytics engine health check failed'));
+          resolve(false);
         } else {
           setTimeout(check, 150);
         }
       });
       req.on('error', () => {
         if (Date.now() - start > timeoutMs) {
-          reject(new Error('Timed out waiting for Python analytics engine'));
+          resolve(false);
         } else {
           setTimeout(check, 150);
         }
@@ -142,21 +185,36 @@ function proxyToPython(req: Request, res: Response): void {
 }
 
 async function bootstrap() {
-  startPythonEngine();
-  try {
-    await waitForPythonReady();
-  } catch (err) {
-    console.error('[server] Warning: Python engine still starting:', err);
+  pythonBinary = detectPython3Binary();
+  if (pythonBinary) {
+    startPythonEngine(pythonBinary);
+    pythonAvailable = await waitForPythonReady(6000);
+    if (!pythonAvailable && pythonProc) {
+      pythonProc.kill('SIGTERM');
+      pythonProc = null;
+    }
   }
 
   const app = express();
   app.disable('x-powered-by');
 
-  // Proxy /api/* directly to localhost Python 3.11 service (preserve streaming body)
-  app.use('/api', proxyToPython);
+  if (pythonAvailable) {
+    console.log('[server] Using Python 3.11 analytics engine on 127.0.0.1:' + PYTHON_PORT);
+    app.use('/api', proxyToPython);
+  } else {
+    console.log(
+      '[server] Python 3 runtime not detected in container; using native Node.js analytics engine.',
+    );
+    app.use('/api', createNodeFallbackApiRouter());
+  }
 
-  const isProd = process.env.NODE_ENV === 'production';
-  if (!isProd) {
+  const distDir = path.resolve(__dirname, 'dist');
+  const isProd =
+    process.env.NODE_ENV === 'production' ||
+    Boolean(process.env.K_SERVICE) ||
+    Boolean(process.env.CLOUD_RUN_JOB);
+
+  if (!isProd || !fs.existsSync(path.join(distDir, 'index.html'))) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -164,7 +222,6 @@ async function bootstrap() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));

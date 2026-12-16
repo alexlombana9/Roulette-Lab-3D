@@ -46,3 +46,78 @@
     background: #3B4958;
   }
 }
+
+@keyframes introWheelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes introBallOrbit {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes introFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes introRuleExpand {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.intro-wheel-spin {
+  animation: introWheelSpin 18s linear infinite;
+  transform-origin: center;
+}
+
+.intro-ball-orbit {
+  animation: introBallOrbit 4.2s cubic-bezier(0.35, 0.05, 0.25, 1) infinite;
+  transform-origin: center;
+}
+
+.intro-fade-up {
+  opacity: 0;
+  animation: introFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.intro-rule-expand {
+  opacity: 0;
+  transform-origin: center;
+  animation: introRuleExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-wheel-spin,
+  .intro-ball-orbit {
+    animation: none;
+  }
+  .intro-fade-up,
+  .intro-rule-expand {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+

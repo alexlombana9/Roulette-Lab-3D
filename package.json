@@ -1,7 +1,8 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "author": "Sebastian Alexander Pava Lombana — Ingeniero de Sistemas y Desarrollador de Software FullStack",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

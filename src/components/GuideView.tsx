@@ -658,6 +658,27 @@ export const GuideView: React.FC<GuideViewProps> = ({ onNavigate, onStartTour })
           ))}
         </div>
       </div>
+
+      {/* Project Credits Footer */}
+      <footer className="rounded-xl bg-[#141A21] border border-[#C9A24D]/25 px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#DFC07A]">
+            Desarrollador Principal
+          </div>
+          <h2 className="mt-1 font-[family-name:var(--font-display)] text-lg font-semibold text-[#F5EFE2]">
+            Sebastian Alexander Pava Lombana
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Ingeniero de Sistemas y Desarrollador de Software FullStack
+          </p>
+        </div>
+        <div className="text-xs text-slate-400 text-left sm:text-right">
+          <div className="text-slate-300 font-medium">Roulette Lab 3D</div>
+          <div className="mt-0.5 font-mono text-[11px] text-slate-500">
+            Arquitectura FullStack · Python 3.11 · Three.js · React
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

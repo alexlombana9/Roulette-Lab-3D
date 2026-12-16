@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/*.json
+python_engine/__pycache__/
+*.pyc
